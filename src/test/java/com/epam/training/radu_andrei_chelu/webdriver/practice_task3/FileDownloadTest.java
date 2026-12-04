@@ -28,11 +28,9 @@ public class FileDownloadTest{
     private Path downloadDir;
     private Path profileDir;
 
-    // Ubuntu: Chromium is a snap package and can only write inside ~/snap/chromium/common
     private static final Path SNAP_CHROMIUM = Path.of("/snap/bin/chromium");
     private static final Path SNAP_CHROMIUM_DATA = Path.of(System.getProperty("user.home"), "snap", "chromium", "common");
 
-    // Fedora (dnf) / other distros: regular, non-sandboxed Chromium binaries
     private static final List<Path> NATIVE_CHROMIUM = List.of(
             Path.of("/usr/bin/chromium-browser"),
             Path.of("/usr/bin/chromium"));
@@ -43,7 +41,6 @@ public class FileDownloadTest{
         String customBinary = System.getProperty("browser.binary");
 
         if (customBinary != null && !customBinary.isBlank()) {
-            // explicit override: mvn test -Dbrowser.binary=/path/to/chrome
             downloadDir = Files.createTempDirectory("downloads-");
             options.setBinary(customBinary);
         } else if (Files.isExecutable(SNAP_CHROMIUM) && Files.isDirectory(SNAP_CHROMIUM_DATA)) {
@@ -53,7 +50,6 @@ public class FileDownloadTest{
             options.addArguments("--user-data-dir=" + profileDir);
         } else {
             downloadDir = Files.createTempDirectory("downloads-");
-            // if no Chromium is found, Selenium Manager uses Google Chrome or downloads Chrome for Testing
             NATIVE_CHROMIUM.stream()
                     .filter(Files::isExecutable)
                     .findFirst()

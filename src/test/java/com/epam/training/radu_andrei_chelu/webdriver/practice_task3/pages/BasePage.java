@@ -17,8 +17,8 @@ public abstract class BasePage {
     private static final Duration TIMEOUT = TestConfig.timeout();
     private static final Duration OPTIONAL_BANNER_TIMEOUT = TestConfig.optionalBannerTimeout();
 
-    private final By acceptCookiesButton = By.id("onetrust-accept-btn-handler"); // ID locator
-    private final By acceptCookiesBanner = By.id("onetrust-banner-sdk");               // ID locator
+    private final By acceptCookiesButton = By.id("onetrust-accept-btn-handler");
+    private final By acceptCookiesBanner = By.id("onetrust-banner-sdk");
 
     protected final WebDriver driver;
     protected final WebDriverWait wait;

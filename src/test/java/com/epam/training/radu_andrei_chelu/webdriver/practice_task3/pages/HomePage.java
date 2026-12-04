@@ -11,9 +11,11 @@ import static org.openqa.selenium.support.ui.ExpectedConditions.elementToBeClick
 public class HomePage extends BasePage {
     private static final String URL = "https://www.epam.com/";
 
-    // XPath matches the DOM text; linkText would fail because CSS renders it uppercase
     @FindBy(xpath = "//footer//a[contains(., 'Code of Ethical Conduct')]")
     private WebElement codeOfEthicalConductLink;
+
+    @FindBy(css = "a.top-navigation__item-link[href='/insights']")
+    private WebElement insightsLink;
 
     public HomePage(WebDriver driver, WebDriverWait wait) { super(driver, wait); }
 
@@ -22,11 +24,16 @@ public class HomePage extends BasePage {
     public HomePage acceptCookies() { acceptCookiesAndWaitForBannerDisappear(); return this; }
 
     public HomePage scrollToFooter() {
-        new Actions(driver).scrollToElement(codeOfEthicalConductLink).perform(); // wheel action
+        new Actions(driver).scrollToElement(codeOfEthicalConductLink).perform();
         return this;
     }
 
     public void clickCodeOfEthicalConduct() {
         wait.until(elementToBeClickable(codeOfEthicalConductLink)).click();
+    }
+
+    public InsightsPage clickInsights() {
+        wait.until(elementToBeClickable(insightsLink)).click();
+        return new InsightsPage(driver, wait);
     }
 }
