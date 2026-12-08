@@ -58,7 +58,7 @@ public class FileDownloadTest{
 
         Map<String, Object> prefs = new HashMap<>();
         prefs.put("download.default_directory", downloadDir.toString());
-        prefs.put("download.prompt_for_download", false);
+        prefs.put("download.prompt_for_download", false); // without Save As
         prefs.put("plugins.always_open_pdf_externally", true);
         options.setExperimentalOption("prefs", prefs);
 
