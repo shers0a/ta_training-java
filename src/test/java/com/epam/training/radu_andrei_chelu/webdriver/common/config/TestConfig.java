@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.time.Duration;
+import java.util.Optional;
 import java.util.Properties;
 
 public final class TestConfig{
@@ -31,15 +32,20 @@ public final class TestConfig{
         return props;
     }
     /*
+        gets the value for the key (-Dkey=... first, then the file); empty if missing or blank
+    */
+    private static Optional<String> optional(String key){
+        return Optional.ofNullable(System.getProperty(key, PROPS.getProperty(key)))
+                .filter(value -> !value.isBlank())
+                .map(String::trim);
+    }
+
+    /*
         gets the wanted value from the specified key
     */
     private static String get(String key){
-        String value = System.getProperty(key, PROPS.getProperty(key));
-
-        if(value == null || value.isBlank()){
-            throw new IllegalStateException("Missing config value: " + key);
-        }
-        return value.trim();
+        return optional(key)
+                .orElseThrow(() -> new IllegalStateException("Missing config value: " + key));
     }
 
     public static String baseUrl(){
@@ -79,4 +85,7 @@ public final class TestConfig{
         return Boolean.parseBoolean(value);
     }
 
+    public static Optional<String> browserBinary(){
+        return optional("browser.binary");
+    }
 }
