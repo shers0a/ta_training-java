@@ -11,6 +11,11 @@ public final class TestConfig{
     private static final Properties PROPS = load();
 
     private TestConfig(){}
+
+    /*
+        loads the properties from the config.properties file
+     */
+
     private static Properties load(){
         Properties props = new Properties();
         try(InputStream in = TestConfig.class.getClassLoader().getResourceAsStream(CONFIG_FILE)){
@@ -19,13 +24,15 @@ public final class TestConfig{
                         "src/test/resources)");
             }
             props.load(in);
-        }catch(IOException e){
+        } catch(IOException e){
             throw new UncheckedIOException("Could not read " + CONFIG_FILE, e);
         }
 
         return props;
     }
-
+    /*
+        gets the wanted value from the specified key
+    */
     private static String get(String key){
         String value = System.getProperty(key, PROPS.getProperty(key));
 
@@ -39,18 +46,20 @@ public final class TestConfig{
         return get("base.url");
     }
 
+    /*
+        gets the number of seconds for the Duration
+    */
     private static Duration seconds(String key){
         String value = get(key);
-        long time = Long.parseLong(value);
-
+        long time;
         try{
-
+            time = Long.parseLong(value);
         }catch (NumberFormatException e){
-            throw new IllegalStateException("Config value: " + key + " must be a whole number of seconds, got: " + value);
+            throw new IllegalStateException("Config value: " + key + " must be a whole number of seconds" +
+                                ", got: " + value, e);
         }
 
-        Duration duration = Duration.ofSeconds(time);
-        return duration;
+        return Duration.ofSeconds(time);
     }
 
     public static Duration timeout(){
@@ -60,4 +69,14 @@ public final class TestConfig{
     public static Duration optionalBannerTimeout(){
         return seconds("optional.banner.timeout.seconds");
     }
+
+    public static boolean headless(){
+        String value = get("headless");
+        if(!(value.equals("true") || value.equals("false"))){
+            throw new IllegalStateException("The value for headless must be between 'true' and 'false', value: " + value + " at headless");
+        }
+
+        return Boolean.parseBoolean(value);
+    }
+
 }
