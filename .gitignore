@@ -1,1 +1,9 @@
 target/
+
+# build output, test results, logs, reports, screenshots and downloads (all under target/)
+*.class
+*.jar
+*.log
+logs/
+test-output/
+allure-results/

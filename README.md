@@ -39,3 +39,64 @@ mvn test -Dtest='com.epam.training.radu_andrei_chelu.webdriver.practice_task2.**
 - **Cookie banner appears twice.** The job search runs on `careers.epam.com` (a different domain from `www.epam.com`), where the consent banner may show up again, so it is accepted there too when it is displayed.
 - **Possible intermittent failures.** The careers.epam.com job API sometimes does not respond (the page stays in its loading state), which makes the test time out.
 - `"START YOUR SEARCH"` is uppercase because PartialLinkText matches the rendered text (CSS `text-transform`).
+
+---
+
+## WebDriver – Practice Task 4: Framework
+
+Test Automation Framework (Selenium 4 + JUnit 5) that runs the Task 2 / Task 3 scenarios on **Chrome and Firefox**.
+
+Code: `src/test/java/com/epam/training/radu_andrei_chelu/webdriver/practice_task4/`
+
+```
+practice_task4/
+├── config/      ConfigurationManager (reads the file) → FrameworkConfig (strongly-typed record), BrowserType
+├── driver/      BrowserFactory (Chrome / Firefox, headless, window size, download dir), BrowserSession
+├── base/        BaseTest (browser lifecycle, logged assertions, screenshot source)
+├── pages/       BasePage (explicit waits + logged actions) and the page objects, PageSettings
+├── reporting/   TestReportExtension (JUnit 5 hooks), ReportManager (ExtentReports), TestLog
+├── utils/       DownloadWaiter (polling wait, no Thread.sleep)
+└── tests/       JobSearchTest, FileDownloadTest, CarouselArticleTest
+```
+
+Configuration: `src/test/resources/practice_task4/config.properties` (base URL, browser, headless, window size,
+timeouts, download / screenshot / report folders). Any key can be overridden with `-D<key>=<value>`.
+
+Run:
+```
+mvn test -Ptask4                                     # browser from config.properties (chrome)
+mvn test -Ptask4 -Dbrowser=firefox                   # same suite on Firefox, only the parameter changes
+mvn test -Ptask4 -Dbrowser=firefox -Dheadless=true
+```
+
+Output (all in `target/`, git-ignored):
+
+| What | Where |
+|---|---|
+| HTML report (ExtentReports, failure screenshots embedded) | `target/reports/extent-report.html` |
+| Log file (same lines as the console) | `target/logs/test-run.log` |
+| Failure screenshots | `target/screenshots/` |
+| Downloads (one temp folder per test, deleted after it) | `target/downloads/` |
+
+### How the requirements are met
+
+- **No hardcoding:** URLs, browser, timeouts and folders come only from `config.properties`; pages get a
+  `PageSettings` record from `BaseTest` and never read the config.
+- **Browser factory:** `BrowserFactory.create(config)` → `ChromeOptions` / `FirefoxOptions` + `FirefoxProfile`, both
+  with headless mode, window size and download folder (PDFs are downloaded, not opened).
+- **Base test:** `@BeforeEach` starts the browser, `@AfterEach` closes it and removes its folders.
+  `TestReportExtension.afterTestExecution` runs *before* `@AfterEach`, so the screenshot is taken while the browser is still open.
+- **Base page:** every action (`openPath`, `click`, `type`, `getText`, `hover`, `scrollTo`, `waitFor`, `clickUntil`) waits
+  explicitly and is logged. No assertions in page objects; no Selenium calls or `Thread.sleep()` in test methods.
+- **Logging:** SLF4J + Log4j2 (`src/test/resources/log4j2-test.xml`) → console and file: test start/end, navigation,
+  clicks, inputs, assertion results.
+
+### Environment notes (Ubuntu)
+
+- **Wayland:** when the browser window is completely covered by other windows, the desktop stops sending it frames, so CSS
+  animations freeze (the Insights carousel never moves, scrolling takes a minute). Chrome is started with
+  `--ozone-platform=x11`, and Firefox with `widget.wayland.vsync.enabled=false`.
+- **Snap Firefox** only starts with the snap's own geckodriver (`/snap/bin/geckodriver`), set through `webdriver.gecko.driver`.
+- **Snap Chromium** gets its profile in `~/snap/chromium/common` (same as Task 2 / 3).
+- **Bot protection:** after many runs in a short time, epam.com may show a Cloudflare "Verify you are human" page.
+  The test then fails with a clear message; run again later.
